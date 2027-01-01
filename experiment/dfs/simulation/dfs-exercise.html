@@ -15,7 +15,7 @@
         <ul>
           <li>Click on the graph to enable the border.</li>
           <li>Click the node which you want to select as source node of the DFS .</li>
-          <li>Click on the nodes as they would appear on performing DFS on selected source node.</li>
+          <li>Click on the nodes in the order in which DFS visits them from the source node. Any valid DFS order is accepted: at each step DFS may choose any unvisited neighbour, and it backtracks when the current node has none.</li>
           <li>After selecting the nodes, click on the <b>Submit</b> button to check whether the selected sequence is correct or not.</li>
           <li>Click on <b>New Graph</b> to start over with a new graph.</li>
           <li>Click on <b>Reset</b> to start over with the same graph.</li>
@@ -36,7 +36,7 @@
     </div>
     <div id="comments" class="comment-box">
       <b>Observations:</b><br>
-      <p id="ins"></p>
+      <p id="ins">Select a source node for DFS.</p>
     </div>
 
     <div class="node-sequence-section" id="node-sequence-section" style="display:none;">
@@ -48,11 +48,10 @@
       <input type="button" value="New graph" class="button-input" id="New_graph" onclick="regen()">
       <input type="button" value="Submit" class="button-input" id="Submit" onclick="submit()">
     </div>
-    <script src="docs/static/libs/vis.min.js"></script>
+    <script src="static/libs/vis.min.js"></script>
     <script src="js/Algo.js"></script> 
     <script src="js/data.js"></script> 
     <script src="js/dfs-ex.js"></script> 
     <script src="../../assets/js/instruction-box.js"></script>
-    </body>
   </body>
 </html>

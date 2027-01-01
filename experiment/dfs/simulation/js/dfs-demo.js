@@ -45,13 +45,14 @@ class dfs_class {
     this.prev = -1;
     this.onpause = 0;
     this.befstart = null;
+    this.finished = 0;
   }
 }
 addedEdges = 0;
 let dfs_demo = new dfs_class();
-var nodes = new vis.DataSet(a[0][0]);
-var edges = new vis.DataSet(a[0][1]);
-graphs[0]();
+var nodes = new vis.DataSet(a[graphIndex][0]);
+var edges = new vis.DataSet(a[graphIndex][1]);
+graphs[graphIndex]();
 var container = document.getElementById("graph");
 var data = {
   nodes: nodes,
@@ -261,7 +262,7 @@ graph.on("click", function (params) {
   if (params["edges"]["0"]) {
     return;
   }
-  if (addedEdges == a[0][0].length - 1) {
+  if (addedEdges == a[graphIndex][0].length - 1) {
     return;
   }
   if (dfs_demo.first == 0) {
@@ -285,8 +286,19 @@ graph.on("click", function (params) {
       "</b>";
   }
 });
+// Delay between animation steps, from the speed slider (left = slow)
+function stepDelay() {
+  return 3000 - document.getElementById("interval").value;
+}
+
+// Start (or restart) the animation timer; only one timer runs at a time
+function startTimer() {
+  clearInterval(dfs_demo.time);
+  dfs_demo.time = setInterval(clicking, stepDelay());
+}
+
 function clicking() {
-  if (dfs_demo.resetter == 1) return;
+  if (dfs_demo.resetter == 1 || !dfs_demo.dfsres[1]) return;
   else if (
     dfs_demo.count < dfs_demo.dfsres[1].length &&
     dfs_demo.resetter == 0
@@ -296,7 +308,7 @@ function clicking() {
         document.getElementById("ins").innerHTML =
           "Since node <b>" +
           clickednodeid(dfs_demo.dfsres[1][dfs_demo.count].node) +
-          "</b> is explored completely,we are tracing back.";
+          "</b> is explored completely, we are tracing back.";
       }
       if (
         dfs_demo.dfsres[0][dfs_demo.dfsres[1][dfs_demo.count].node] != undefined
@@ -319,6 +331,8 @@ function clicking() {
         document.getElementById("pause").disabled = true;
         document.getElementById("pause").style.backgroundColor = "grey";
         document.getElementById("pause").style.cursor = "not-allowed";
+        clearInterval(dfs_demo.time);
+        dfs_demo.finished = 1;
       }
     } else {
       dfs_demo.dfscountarr[dfs_demo.dfsres[1][dfs_demo.count].node]--;
@@ -334,7 +348,7 @@ function clicking() {
       }
       if (dfs_demo.dfsres[1][dfs_demo.count].node != undefined) {
         document.getElementById("ins").innerHTML +=
-          "<br>As" +
+          "<br>As " +
           clickednodeid(dfs_demo.dfsres[1][dfs_demo.count].node) +
           " is the unvisited child of " +
           clickednodeid(
@@ -373,6 +387,7 @@ function reset() {
   dfs_demo.start = 0;
   dfs_demo.dfscountarr.fill(0);
   dfs_demo.count = 0;
+  dfs_demo.finished = 0;
   g.dfsvisited.fill(0);
   g.dfspar = [];
   g.dfsres = [];
@@ -411,10 +426,7 @@ function start() {
       document.getElementById("reset").style.backgroundColor = "#288ec8";
       document.getElementById("reset").style.cursor = "pointer";
       document.getElementById("pause").style.cursor = "pointer";
-      dfs_demo.time = setInterval(
-        clicking,
-        3000 - document.getElementById("interval").value,
-      );
+      startTimer();
     }
   }
 }
@@ -431,37 +443,16 @@ function pause() {
   } else {
     dfs_demo.prev = -1;
     dfs_demo.onpause = 0;
-    clearInterval(dfs_demo.time);
-    dfs_demo.time = setInterval(
-      clicking,
-      5000 - document.getElementById("interval").value,
-    );
+    startTimer();
     document.getElementById("pause").value = "Pause";
   }
 }
+// Apply a new speed. The timer is restarted only while the animation is
+// running: not before Start, not while paused and not after the end.
 function change_interval() {
-  if (dfs_demo.time != 0) {
-    clearInterval(dfs_demo.time);
+  if (dfs_demo.start == 1 && dfs_demo.onpause == 0 && !dfs_demo.finished) {
+    startTimer();
   }
-  if (document.getElementById("interval").value != 100) {
-    clearInterval(dfs_demo.time);
-    dfs_demo.time = setInterval(
-      clicking,
-      5000 - document.getElementById("interval").value,
-    );
-    document.getElementById("pause").style.backgroundColor = "#288ec8";
-  } else document.getElementById("pause").style.backgroundColor = "grey";
-}
-function getIntervalFromSlider() {
-  var slider = document.getElementById("interval");
-  var min = parseInt(slider.min);
-  var max = parseInt(slider.max);
-  var val = parseInt(slider.value);
-  // Invert so left=slow (max interval), right=fast (min interval)
-  var interval = max - (val - min);
-  if (interval < min) interval = min;
-  if (interval > max) interval = max;
-  return interval;
 }
 function handlers() {
   document.getElementById("reset").onclick = function () {

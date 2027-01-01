@@ -5,11 +5,13 @@
 ### Space Complexity of DFS
 
    - [Space complexity](https://courses.cs.northwestern.edu/311/html/space-complexity.html) is a measure of the amount of working storage an algorithm needs. That means how much memory, in the worst case, is needed at any point in the algorithm.
-   - Let the length of longest path be m. For each node, you have to store its siblings so that when you have visited all its children, and you come back to a parent node, you know which sibling to explore next. For m nodes down the path, you will have to store b nodes extra for each of the m nodes. So the space complexity here is O(bm).
+   - DFS needs a visited array (or set) with one entry per vertex, which takes $O(V)$ space, where $V$ is the number of vertices.
+   - It also needs a stack: the call stack when DFS is written recursively, or an explicit stack in the iterative version. The recursive stack holds the vertices on the current path from the source, which can contain all $V$ vertices in the worst case (for example, when the graph is one long path).
+   - So the extra space used by DFS is $O(V)$, apart from the space needed to store the graph itself.
 
 ### Time Complexity of DFS
 
    - In computer science, the [Time complexity](https://en.wikipedia.org/wiki/Time_complexity) is the computational complexity that describes the amount of time it takes to run an algorithm.
-   - Since in the worst case depth-first search has to consider all paths to all possible nodes, the time complexity of depth-first search is O(|E| + |V|) where |V| and |E| is the cardinality of set of vertices and edges respectively.
-   - The complexity is this since every vertex and every edge will be explored in the worst case.
-
+   - With an adjacency list, DFS visits each vertex once and scans the adjacency list of each visited vertex once. The lists together contain every edge (twice in an undirected graph), so the total work is $O(V + E)$, where $E$ is the number of edges.
+   - With an adjacency matrix, finding the neighbours of a vertex means checking a whole row of $V$ entries, so DFS takes $O(V^2)$ time.
+   - DFS does not try every possible path: the visited array makes sure that each vertex is explored only once.
