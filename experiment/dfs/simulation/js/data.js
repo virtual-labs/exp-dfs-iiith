@@ -63,3 +63,52 @@ var a = [
     ],
   ],
 ];
+
+// More graphs, so that "New graph" shows a different graph. Each entry is
+// [number of nodes, undirected edges]; every undirected edge is stored as two
+// directed edges, as in the first graph above.
+var moreGraphs = [
+  [7, [[1, 2], [1, 5], [2, 3], [2, 4], [3, 6], [4, 6], [5, 7], [6, 7]]],
+  [8, [[1, 2], [1, 3], [2, 4], [2, 5], [4, 5], [3, 6], [3, 7], [5, 8], [6, 8]]],
+  [6, [[1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [5, 6], [3, 6]]],
+];
+moreGraphs.forEach(function (spec) {
+  var n = spec[0],
+    pairs = spec[1];
+  var visNodes = [],
+    visEdges = [];
+  for (var v = 1; v <= n; v++) {
+    visNodes.push({ id: v, label: " " + v });
+  }
+  pairs.forEach(function (pr, k) {
+    visEdges.push({ from: pr[0], to: pr[1], id: String(100 + 2 * k) });
+    visEdges.push({ from: pr[1], to: pr[0], id: String(101 + 2 * k) });
+  });
+  a.push([visNodes, visEdges]);
+  graphs.push(function () {
+    for (var v = 1; v <= n; v++) {
+      g.addNode(String(v));
+    }
+    pairs.forEach(function (pr, k) {
+      g.addEdge(String(pr[0]), String(pr[1]), 100 + 2 * k);
+      g.addEdge(String(pr[1]), String(pr[0]), 101 + 2 * k);
+    });
+  });
+});
+
+// The graph shown on this page. "New graph" reloads the page; a graph
+// different from the last one is chosen each time.
+var graphIndex = (function () {
+  var last = -1;
+  try {
+    last = parseInt(sessionStorage.getItem("dfsGraphIndex"), 10);
+  } catch (e) {}
+  var choice = Math.floor(Math.random() * a.length);
+  if (a.length > 1 && choice === last) {
+    choice = (choice + 1) % a.length;
+  }
+  try {
+    sessionStorage.setItem("dfsGraphIndex", choice);
+  } catch (e) {}
+  return choice;
+})();

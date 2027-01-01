@@ -28,45 +28,26 @@ function regen() {
   location.reload();
 }
 function reset() {
-  for (i = 0; i < dfs_exercise.selected.length; i++) {
-    resetnode(dfs_exercise.selected[i]);
+  for (var i = 0; i < dfs_exercise.order.length; i++) {
+    resetnode(Number(dfs_exercise.order[i]));
   }
-  dfs_exercise.first = 0;
-  dfs_exercise.checker = 0;
-  dfs_exercise.done = 0;
-  dfs_exercise.selectedcnt = 0;
-  dfs_exercise.selected = [];
-  dfs_exercise.tocheck = [];
-  dfs_exercise.flagtocheck = 0;
-  dfs_exercise.correctseqlngth = 0;
-  g.dfscount = 0;
-  g.finalvisited.fill(0);
-  g.dfsvisited.fill(0);
-  g.dfsarr = new Array(100);
-  for (var i = 0; i < 100; i++) {
-    g.dfsarr[i] = new Array();
-  }
+  dfs_exercise = new dfs_class();
   document.getElementById("Submit").disabled = true;
   document.getElementById("Submit").style.background = "grey";
-  document.getElementById("ins").innerHTML = "Execution is reset";
+  document.getElementById("ins").innerHTML =
+    "Execution is reset. Select a source node for DFS.";
 }
 class dfs_class {
   constructor() {
-    this.first = 0;
-    this.checker = 0;
+    this.order = []; // nodes in the order the student clicked them
     this.done = 0;
-    this.selectedcnt = 0;
-    this.selected = [];
-    this.tocheck = [];
-    this.flagtocheck = 0;
-    this.correctseqlngth = 0;
   }
 }
 addedEdges = 0;
 let dfs_exercise = new dfs_class();
-var nodes = new vis.DataSet(a[0][0]);
-var edges = new vis.DataSet(a[0][1]);
-graphs[0]();
+var nodes = new vis.DataSet(a[graphIndex][0]);
+var edges = new vis.DataSet(a[graphIndex][1]);
+graphs[graphIndex]();
 var container = document.getElementById("graph");
 var data = {
   nodes: nodes,
@@ -223,66 +204,94 @@ function clickednodeid(nodeID) {
   }
 }
 
-function submit() {
-  dfs_exercise.done = 1;
-  for (i = 0; i < dfs_exercise.tocheck.length; i++) {
-    if (dfs_exercise.tocheck[i] == 1) {
-      dfs_exercise.correctseqlngth++;
+// Check the whole sequence: each node must be an unvisited neighbour of the
+// node where DFS continues (after backtracking), and every node reachable
+// from the source must be included
+function checkSequence(order) {
+  var visited = {};
+  var path = [order[0]];
+  visited[order[0]] = true;
+  for (var i = 1; i < order.length; i++) {
+    var v = order[i];
+    var t = dfsContinueIndex(path, visited);
+    if (t == -1) {
+      return (
+        "Node <b>" + v + "</b> (position " + (i + 1) +
+        ") cannot be reached: all nodes reachable from the source were already visited."
+      );
     }
+    var top = path[t];
+    if (dfsUnvisitedNeighbours(top, visited).indexOf(v) == -1) {
+      return (
+        "Node <b>" + v + "</b> (position " + (i + 1) +
+        ") cannot come next. At that point DFS must visit an unvisited neighbour of <b>" +
+        top + "</b>."
+      );
+    }
+    path = path.slice(0, t + 1);
+    path.push(v);
+    visited[v] = true;
   }
-  document.getElementById("ins").innerHTML =
-    "Your sequence : " + dfs_exercise.selected;
-  if (
-    dfs_exercise.flagtocheck == 1 ||
-    dfs_exercise.selected.length != dfs_exercise.correctseqlngth
-  ) {
-    document.getElementById("ins").innerHTML +=
-      "<br>Incorrect!<br>Click <b>Reset</b> to try again";
+  if (dfsContinueIndex(path, visited) != -1) {
+    var missing = g.nodes.filter(function (n) {
+      return !visited[n] && g.dfs_check_reachable(order[0], n);
+    });
+    return (
+      "The sequence is incomplete: node(s) <b>" + missing.join(", ") +
+      "</b> are reachable from the source but are not in your sequence."
+    );
+  }
+  return "";
+}
+
+function submit() {
+  if (dfs_exercise.done == 1 || dfs_exercise.order.length == 0) {
+    return;
+  }
+  dfs_exercise.done = 1;
+  document.getElementById("Submit").disabled = true;
+  document.getElementById("Submit").style.background = "grey";
+  var problem = checkSequence(dfs_exercise.order);
+  var ins = document.getElementById("ins");
+  ins.innerHTML = "Your sequence: <b>" + dfs_exercise.order.join(", ") + "</b>";
+  if (problem) {
+    ins.innerHTML +=
+      "<br>Incorrect! " + problem + "<br>Click <b>Reset</b> to try again.";
   } else {
-    document.getElementById("ins").innerHTML += "<br>Correct!";
+    ins.innerHTML += "<br>Correct! This is a valid DFS order from node <b>" +
+      dfs_exercise.order[0] + "</b>.";
   }
 }
 graph.on("click", function (params) {
-  if (!params["nodes"]["0"] && !params["edges"]["0"]) {
+  if (params["nodes"]["0"] === undefined) {
     return;
   }
-  if (dfs_exercise.done == 1) return;
-  if (addedEdges == a[0][0].length - 1) {
+  var id = params["nodes"]["0"];
+  var v = String(id);
+  var ins = document.getElementById("ins");
+  if (dfs_exercise.done == 1) {
+    ins.innerHTML +=
+      "<br>Click <b>Reset</b> or <b>New graph</b> to try again.";
     return;
   }
-  if (dfs_exercise.first == 0) {
+  if (dfs_exercise.order.indexOf(v) != -1) {
+    ins.innerHTML =
+      "Node <b>" + v + "</b> is already in your sequence: <b>" +
+      dfs_exercise.order.join(", ") + "</b>";
+    return;
+  }
+  dfs_exercise.order.push(v);
+  if (dfs_exercise.order.length == 1) {
+    clickednode1(id);
     document.getElementById("Submit").disabled = false;
     document.getElementById("Submit").style.background = "#288ec8";
-    dfs_exercise.checker = 0;
-    dfs_exercise.done = 0;
-    dfs_exercise.selected[dfs_exercise.selectedcnt++] = params["nodes"]["0"];
-    g.finalvisited[params["nodes"]["0"]] = 1;
-    g.dfs_pra(params["nodes"]["0"]);
-    dfs_exercise.tocheck = g.dfs_check(params["nodes"]["0"]);
-    clickednode1(params["nodes"]["0"]);
-    document.getElementById("ins").innerHTML =
-      "Now perform DFS with source node <b>" + params["nodes"]["0"] + "</b>";
-    dfs_exercise.first = 1;
-  } else if (dfs_exercise.first == 1) {
-    dfs_exercise.selected[dfs_exercise.selectedcnt++] = params["nodes"]["0"];
-    clickednode(params["nodes"]["0"]);
-    dfs_exercise.checker = 0;
-    while (g.dfscount > 1 && g.dfsarr[g.dfscount - 1].length == 0) {
-      g.dfscount--;
-    }
-    for (var i = 0; i < g.dfsarr[g.dfscount - 1].length; i++) {
-      if (g.dfsarr[g.dfscount - 1][i] == params["nodes"]["0"]) {
-        g.finalvisited[params["nodes"]["0"]] = 1;
-        g.dfsarr[g.dfscount - 1].splice(i, 1);
-        dfs_exercise.checker = 1;
-        g.dfs_pra(params["nodes"]["0"]);
-        break;
-      }
-    }
-    if (dfs_exercise.checker == 0) {
-      dfs_exercise.flagtocheck = 1;
-    }
+  } else {
+    clickednode(id);
   }
+  ins.innerHTML =
+    "Source node: <b>" + dfs_exercise.order[0] + "</b><br>Your sequence: <b>" +
+    dfs_exercise.order.join(", ") +
+    "</b><br>Click the next node, or <b>Submit</b> when your sequence is complete.";
 });
 function handlers() {
   document.getElementById("reset").onclick = function () {

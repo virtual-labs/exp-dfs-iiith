@@ -22,15 +22,15 @@
       "question": "2. What is the time complexity of DFS when $V$ is the number of vertices and $E$ is the number of edges, using an adjacency-list representation?",
       "answers": {
         "a": "$O(V^2)$",
-        "b": "$O(V + E)$",
-        "c": "$O(E^2)$",
+        "b": "$O(E^2)$",
+        "c": "$O(V + E)$",
         "d": "$O(V \\log V)$"
       },
-      "correctAnswer": "b",
+      "correctAnswer": "c",
       "explanations": {
         "a": "Incorrect. With an adjacency-list representation, DFS does not need to examine every possible pair of vertices.",
-        "b": "Correct. DFS visits vertices and examines edges represented in the adjacency lists, resulting in $O(V + E)$ time.",
-        "c": "Incorrect. DFS does not generally perform a quadratic operation over the edges.",
+        "b": "Incorrect. DFS does not generally perform a quadratic operation over the edges.",
+        "c": "Correct. DFS visits vertices and examines edges represented in the adjacency lists, resulting in $O(V + E)$ time.",
         "d": "Incorrect. DFS does not generally involve a sorting or balanced-search operation that produces $O(V \\log V)$ time."
       },
       "difficulty": "intermediate"
@@ -102,15 +102,15 @@
     {
       "question": "7. <img src='images/dfs-posttest-quiz.png'> <br>When we apply DFS on the above graph, which one of the following traversal orders is not possible?",
       "answers": {
-        "a": "2,7,2,6,5,11,5,9,4",
-        "b": "2,7,5,2,6,9,5,11,4",
+        "a": "2,7,5,2,6,9,5,11,4",
+        "b": "2,7,2,6,5,11,5,9,4",
         "c": "2,7,6,5,11,2,5,9,4",
         "d": "2,5,9,4,7,2,6,5,11"
       },
-      "correctAnswer": "b",
+      "correctAnswer": "a",
       "explanations": {
-        "a": "Incorrect. This sequence is consistent with moving along an available DFS path and backtracking through previously visited vertices.",
-        "b": "Correct. This sequence does not follow the adjacency and depth-first backtracking constraints of the graph shown in the figure.",
+        "a": "Correct. This sequence does not follow the adjacency and depth-first backtracking constraints of the graph shown in the figure.",
+        "b": "Incorrect. This sequence is consistent with moving along an available DFS path and backtracking through previously visited vertices.",
         "c": "Incorrect. This sequence can be obtained by following an available DFS path and backtracking when necessary.",
         "d": "Incorrect. This sequence can be consistent with a DFS traversal beginning at vertex 2 and following the available adjacent vertices in an appropriate order."
       },
@@ -121,15 +121,15 @@
       "answers": {
         "a": "1",
         "b": "3",
-        "c": "5",
-        "d": "6"
+        "c": "6",
+        "d": "5"
       },
-      "correctAnswer": "d",
+      "correctAnswer": "c",
       "explanations": {
         "a": "Incorrect. A connected graph contains paths from the starting vertex to all other vertices.",
         "b": "Incorrect. DFS is not restricted to visiting only half of the vertices.",
-        "c": "Incorrect. Because the graph is connected, all vertices are reachable from the starting vertex.",
-        "d": "Correct. DFS visits every vertex reachable from its starting vertex, and in a connected graph all 6 vertices are reachable."
+        "c": "Correct. DFS visits every vertex reachable from its starting vertex, and in a connected graph all 6 vertices are reachable.",
+        "d": "Incorrect. Because the graph is connected, all vertices are reachable from the starting vertex."
       },
       "difficulty": "beginner"
     },
