@@ -2,19 +2,19 @@
   "version": 2.0,
   "questions": [
     {
-      "question": "1. If there are 10 edges in a graph, in the worst case how many edges can DFS examine?",
+      "question": "1. An undirected graph with 10 edges is stored as an adjacency list, so each edge appears in the lists of both of its end vertices. During a DFS that visits every vertex, how many adjacency-list entries are examined in total?",
       "answers": {
-        "a": "0",
-        "b": "1",
-        "c": "5",
-        "d": "10"
+        "a": "5",
+        "b": "10",
+        "c": "20",
+        "d": "100"
       },
-      "correctAnswer": "d",
+      "correctAnswer": "c",
       "explanations": {
-        "a": "Incorrect. DFS may need to examine edges in order to explore the graph.",
-        "b": "Incorrect. A graph containing multiple edges may require DFS to examine more than one edge.",
-        "c": "Incorrect. DFS is not limited to examining only half of the edges in the graph.",
-        "d": "Correct. In an appropriate graph representation, DFS may need to examine all 10 edges during traversal."
+        "a": "Incorrect. DFS examines every entry in the list of each visited vertex, not half of the edges.",
+        "b": "Incorrect. Each undirected edge appears twice in the adjacency lists, once for each end vertex.",
+        "c": "Correct. Each of the 10 edges appears in two lists, and DFS scans the whole list of every visited vertex, so it examines $2 \\times 10 = 20$ entries. This is why DFS takes $O(V + E)$ time.",
+        "d": "Incorrect. DFS does not compare every pair of edges; it scans each adjacency-list entry once."
       },
       "difficulty": "intermediate"
     },
@@ -67,7 +67,7 @@
         "c": "Incorrect. Reaching a fully explored vertex does not cause DFS to delete it.",
         "d": "Incorrect. Traversal does not change whether the graph is directed or undirected."
       },
-      "difficulty": "intermediate"
+      "difficulty": "beginner"
     },
     {
       "question": "5. Which data structure is commonly used to implement iterative DFS?",
@@ -84,22 +84,22 @@
         "c": "Correct. Iterative DFS commonly uses a stack to keep track of vertices that still need to be explored.",
         "d": "Incorrect. DFS does not require vertices to be processed according to priority."
       },
-      "difficulty": "intermediate"
+      "difficulty": "beginner"
     },
     {
       "question": "6. Why can recursion be used to implement DFS?",
       "answers": {
         "a": "Recursion automatically sorts the graph.",
-        "b": "Recursion removes the need to mark vertices as visited.",
+        "b": "The function call stack naturally stores the pending vertices and supports backtracking.",
         "c": "Recursion converts the graph into a tree.",
-        "d": "The function call stack naturally stores the pending vertices and supports backtracking."
+        "d": "Recursion removes the need to mark vertices as visited."
       },
-      "correctAnswer": "d",
+      "correctAnswer": "b",
       "explanations": {
         "a": "Incorrect. Recursion does not automatically sort vertices or edges.",
-        "b": "Incorrect. A visited mechanism may still be required to prevent repeated processing of vertices.",
+        "b": "Correct. Recursive function calls use the call stack, which naturally preserves the traversal state needed to return to earlier vertices.",
         "c": "Incorrect. Using recursion does not change the original graph structure.",
-        "d": "Correct. Recursive function calls use the call stack, which naturally preserves the traversal state needed to return to earlier vertices."
+        "d": "Incorrect. A visited mechanism may still be required to prevent repeated processing of vertices."
       },
       "difficulty": "intermediate"
     },

@@ -72,6 +72,22 @@ for (var i = 0; i < g.edges[current].length; i++) {
 }
 g.dfscount++;
 }
+dfs_check_reachable(from, target) {
+var seen = {};
+seen[from] = true;
+var todo = [from];
+while (todo.length) {
+    var x = todo.pop();
+    if (x == target) return true;
+    for (var i = 0; i < g.edges[x].length; i++) {
+        if (!seen[g.edges[x][i].node]) {
+            seen[g.edges[x][i].node] = true;
+            todo.push(g.edges[x][i].node);
+        }
+    }
+}
+return false;
+}
 dfs_check(root) {
 var current = root;
 g.dfsvisited[root] = 1;
@@ -84,3 +100,30 @@ return g.dfsvisited;
 }
 }
 let g = new Graph();
+
+// ---- Checking a DFS order (used by Practice and Exercise) ----
+// Any neighbour order is accepted. "path" is the current DFS path from the
+// source (the recursion stack); "visited" maps node labels to true.
+
+// Unvisited neighbours of a node
+function dfsUnvisitedNeighbours(node, visited) {
+  return g.edges[node]
+    .map(function (e) {
+      return e.node;
+    })
+    .filter(function (n) {
+      return !visited[n];
+    });
+}
+
+// Index in path of the most recent node that still has an unvisited
+// neighbour (where DFS continues after backtracking), or -1 when every node
+// reachable from the source has been visited
+function dfsContinueIndex(path, visited) {
+  for (var i = path.length - 1; i >= 0; i--) {
+    if (dfsUnvisitedNeighbours(path[i], visited).length > 0) {
+      return i;
+    }
+  }
+  return -1;
+}

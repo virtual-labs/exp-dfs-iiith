@@ -1,6 +1,6 @@
 ### Learning Objectives of the Experiment
 
-In this experiment, we will be learn about:
+In this experiment, we will:
 
    - Understand the basics of graphs and their representations.
    - Understand the working of Depth First Traversal Algorithm for searching nodes.

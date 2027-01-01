@@ -28,45 +28,26 @@ function regen() {
   location.reload()
 }
 function reset() {
-  for (i = 0; i < dfs_practice.selected.length; i++) {
-    resetnode(dfs_practice.selected[i])
+  for (var i = 0; i < dfs_practice.order.length; i++) {
+    resetnode(Number(dfs_practice.order[i]))
   }
-  dfs_practice.first = 0
-  dfs_practice.checker = 0
-  dfs_practice.flag = 0
-  dfs_practice.done = 0
-  dfs_practice.tocheck = []
-  dfs_practice.flagtocheck = 0
-  dfs_practice.selected = []
-  dfs_practice.selectedcnt = 0
-  g.dfscount = 0
-  g.finalvisited.fill(0)
-  g.dfsvisited.fill(0)
-  g.dfsarr = new Array(100)
-  for (var i = 0; i < 100; i++) {
-    g.dfsarr[i] = new Array()
-  }
-  document.getElementById('ins').innerHTML = 'Execution is reset, select a source node for DFS'
+  dfs_practice = new dfs_class()
+  document.getElementById('ins').innerHTML =
+    'Execution is reset, select a source node for DFS'
 }
 class dfs_class {
   constructor() {
-    this.first = 0
-    this.checker = 0
-    this.flag = 0
+    this.path = [] // current DFS path from the source
+    this.visited = {}
+    this.order = [] // nodes in the order they were visited
     this.done = 0
-    this.temp
-    this.tocheck = []
-    this.selected = []
-    this.selectedcnt = 0
-    this.onleafnode
-    this.flagtocheck = 0
   }
 }
 addedEdges = 0
 let dfs_practice = new dfs_class()
-var nodes = new vis.DataSet(a[0][0])
-var edges = new vis.DataSet(a[0][1])
-graphs[0]()
+var nodes = new vis.DataSet(a[graphIndex][0])
+var edges = new vis.DataSet(a[graphIndex][1])
+graphs[graphIndex]()
 var container = document.getElementById('graph')
 var data = {
   nodes: nodes,
@@ -221,114 +202,81 @@ function clickednodeid(nodeID) {
   }
 }
 
+function orderText() {
+  return dfs_practice.order.join(', ')
+}
+
 graph.on('click', function (params) {
-  if (!params['nodes']['0'] && !params['edges']['0']) {
+  if (params['nodes']['0'] === undefined) {
     return
   }
-  if (addedEdges == a[0][0].length - 1) {
+  var id = params['nodes']['0']
+  var v = String(id)
+  var st = dfs_practice
+  var ins = document.getElementById('ins')
+  if (st.done == 1) {
+    ins.innerHTML =
+      'DFS is already done. DFS order: <b>' + orderText() +
+      '</b><br>Click <b>Reset</b> or <b>New graph</b> to practise again.'
     return
   }
-  if (dfs_practice.done == 1) {
-    document.getElementById('ins').innerHTML = 'DFS is done!!!!!!!'
-  }
-  if (dfs_practice.first == 0) {
-    dfs_practice.selected[dfs_practice.selectedcnt++] = params['nodes']['0']
-    dfs_practice.temp = params['nodes']['0']
-    g.finalvisited[params['nodes']['0']] = 1
-    g.dfs_pra(params['nodes']['0'])
-    dfs_practice.tocheck = g.dfs_check(params['nodes']['0'])
-    clickednode1(params['nodes']['0'])
-    document.getElementById('ins').innerHTML =
-      'Now perform DFS with source node <b>' + params['nodes']['0'] + '</b>' + ', select an unvisited child of <b>'+ params['nodes']['0'] + '</b>'
-    for (i = 0; i < dfs_practice.tocheck.length; i++) {
-      if (dfs_practice.tocheck[i] == 1 && g.finalvisited[i] == 0) {
-        dfs_practice.flagtocheck = 1
-      }
-    }
-    if (dfs_practice.flagtocheck == 0) {
-      dfs_practice.done = 1
-      document.getElementById('ins').innerHTML +=
-        '<br>As selected source node has no children ,DFS is done on the selected source node!!!'
-    }
-    dfs_practice.first = 1
-  } else if (dfs_practice.first == 1 && dfs_practice.done == 0) {
-    dfs_practice.flagtocheck = 0
-    dfs_practice.checker = 0
-    if (g.finalvisited[params['nodes']['0']] == 1) {
-      document.getElementById('ins').innerHTML =
-        'Selected node is incorrect as it is already visited!!!'
+  // First click: the source node
+  if (st.path.length == 0) {
+    st.path = [v]
+    st.visited[v] = true
+    st.order = [v]
+    clickednode1(id)
+    if (dfsContinueIndex(st.path, st.visited) == -1) {
+      st.done = 1
+      ins.innerHTML =
+        'Node <b>' + v + '</b> has no neighbours, so DFS is done.'
     } else {
-      dfs_practice.selected[dfs_practice.selectedcnt++] = params['nodes']['0']
-      while (g.dfsarr[g.dfscount - 1].length == 0) {
-        if (g.dfscount > 1) g.dfscount--
-      }
-      for (var i = 0; i < g.dfsarr[g.dfscount - 1].length; i++) {
-        if (g.dfsarr[g.dfscount - 1][i] == params['nodes']['0']) {
-          clickednode(params['nodes']['0'])
-          g.finalvisited[params['nodes']['0']] = 1
-          g.dfsarr[g.dfscount - 1].splice(i, 1)
-          dfs_practice.checker = 1
-          for (i = 0; i < dfs_practice.tocheck.length; i++) {
-            if (dfs_practice.tocheck[i] == 1 && g.finalvisited[i] == 0) {
-              dfs_practice.flagtocheck = 1
-            }
-          }
-          if (dfs_practice.flagtocheck == 0) {
-            dfs_practice.done = 1
-            document.getElementById('ins').innerHTML = 'DFS is done!!!'
-          } else {
-            if (g.edges[params['nodes']['0']].length == 0) {
-              document.getElementById('ins').innerHTML =
-                'Selected node is a leaf node.<br>Trace back to ancestor with unvisited child and select the unvisited child.'
-              dfs_practice.temp = null
-              dfs_practice.onleafnode = params['nodes']['0']
-              clickednode(params['nodes']['0'])
-              g.dfs_pra(params['nodes']['0'])
-              dfs_practice.flag = 0
-            } else {
-              for (var i = 0; i < g.edges[params['nodes']['0']].length; i++) {
-                if (
-                  g.finalvisited[g.edges[params['nodes']['0']][i].node] == 0
-                ) {
-                  dfs_practice.flag = 1
-                }
-              }
-              if (dfs_practice.flag == 0) {
-                document.getElementById('ins').innerHTML =
-                  'Children of selected node are already visited,<br>so trace back to ancestor with unvisited child and select the unvisited child.'
-                dfs_practice.temp = null
-                dfs_practice.onleafnode = params['nodes']['0']
-                clickednode(params['nodes']['0'])
-                g.dfs_pra(params['nodes']['0'])
-                dfs_practice.flag = 0
-              } else {
-                document.getElementById('ins').innerHTML =
-                  'Now select an unvisited child of <b>' +
-                  params['nodes']['0'] +
-                  '</b>'
-                dfs_practice.temp = params['nodes']['0']
-                clickednode(params['nodes']['0'])
-                g.dfs_pra(params['nodes']['0'])
-                dfs_practice.flag = 0
-              }
-            }
-          }
-        }
-        if (dfs_practice.checker == 0) {
-          if (dfs_practice.temp != null)
-            document.getElementById('ins').innerHTML =
-              'Selected node is incorrect.<br>Select an unvisited child of <b>' +
-              dfs_practice.temp +
-              '</b>'
-          else {
-            document.getElementById('ins').innerHTML =
-              'Selected node is incorrect.<br>Trace back to ancestor of <b>' +
-              dfs_practice.onleafnode +
-              '</b> with unvisited child and select the unvisited child.'
-          }
-        }
-      }
+      ins.innerHTML =
+        'Now perform DFS with source node <b>' + v +
+        '</b>: select an unvisited neighbour of <b>' + v + '</b>.'
     }
+    return
+  }
+  if (st.visited[v]) {
+    ins.innerHTML =
+      'Node <b>' + v + '</b> is already visited. Select an unvisited node.'
+    return
+  }
+  var t = dfsContinueIndex(st.path, st.visited)
+  var top = st.path[t]
+  if (dfsUnvisitedNeighbours(top, st.visited).indexOf(v) == -1) {
+    if (t == st.path.length - 1) {
+      ins.innerHTML =
+        'Node <b>' + v + '</b> is incorrect. Select an unvisited neighbour of <b>' +
+        top + '</b>.'
+    } else {
+      ins.innerHTML =
+        'Node <b>' + v + '</b> is incorrect. Backtrack to <b>' + top +
+        '</b>, the most recent node on the current path that still has an unvisited neighbour, and select one of its unvisited neighbours.'
+    }
+    return
+  }
+  // Correct: backtrack to top, then visit v
+  st.path = st.path.slice(0, t + 1)
+  st.path.push(v)
+  st.visited[v] = true
+  st.order.push(v)
+  clickednode(id)
+  var nt = dfsContinueIndex(st.path, st.visited)
+  if (nt == -1) {
+    st.done = 1
+    ins.innerHTML =
+      'Node <b>' + v + '</b> is visited. All nodes reachable from the source are visited, so DFS is done!<br>DFS order: <b>' +
+      orderText() + '</b>'
+  } else if (nt == st.path.length - 1) {
+    ins.innerHTML =
+      'Node <b>' + v + '</b> is visited. Now select an unvisited neighbour of <b>' +
+      v + '</b>.'
+  } else {
+    ins.innerHTML =
+      'Node <b>' + v + '</b> is visited. It has no unvisited neighbours, so backtrack to <b>' +
+      st.path[nt] +
+      '</b> (the most recent node on the current path with an unvisited neighbour) and select one of its unvisited neighbours.'
   }
 })
 function handlers() {

@@ -2,10 +2,11 @@
 
 **Key differences between BFS and DFS**
 
-  -  BFS is a vertex-based algorithm while DFS is an edge-based algorithm.
+  -  BFS explores the graph level by level: all vertices at distance 1 from the source, then distance 2, and so on. DFS follows one path as deep as possible and then backtracks.
   -  Queue data structure is used in BFS. On the other hand, DFS uses stack or recursion.
-  -  Memory space is efficiently utilized in DFS while space utilization in BFS is not effective.
-  -  BFS is an optimal algorithm while DFS is not optimal.
+  -  DFS usually needs less memory on wide graphs, because its stack holds only the current path, while the BFS queue can hold a whole level of vertices. On very deep graphs the DFS stack can grow large. Both need $O(V)$ extra space in the worst case.
+  -  In an unweighted graph, BFS finds a shortest path (fewest edges) from the source to every reachable vertex. DFS does not guarantee a shortest path.
+  -  Both take $O(V + E)$ time with an adjacency list.
   -  DFS constructs narrow and long trees whereas BFS constructs wide and short trees.
 
 ### BFS traversal on example graph

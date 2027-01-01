@@ -101,7 +101,7 @@
         "c": "Incorrect. DFS does not modify the direction of edges.",
         "d": "Incorrect. DFS can assign traversal information, but automatically assigning arbitrary numerical labels is not its purpose."
       },
-      "difficulty": "advanced"
+      "difficulty": "beginner"
     },
     {
       "question": "7. Which of the following best describes the DFS traversal of a graph with cycles?",

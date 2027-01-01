@@ -15,7 +15,8 @@
         <ul>
           <li>Click on the graph to enable the border.</li>
           <li>Click on the node which you want to select as source node of the DFS.</li>
-          <li>Click on the nodes as they would appear on performing DFS on selected source node.</li>
+          <li>Click on the nodes in the order in which DFS visits them from the source node. You may choose any unvisited neighbour at each step; when the current node has no unvisited neighbour, backtrack to the most recent node that has one.</li>
+          <li>The Observations box tells you whether each click is correct and what to do next.</li>
           <li>Click on <b>New Graph</b> to start over with a new graph.</li>
           <li>Click on <b>Reset</b> to start over with the same graph.</li>
           <li>Zoom or Adjust graph by dragging nodes according to your convenience.</li>
@@ -45,11 +46,10 @@
         <input type="button" value="New graph" class="button-input" id="New_graph">
       </div>
     </center>
-    <script src="docs/static/libs/vis.min.js"></script>
+    <script src="static/libs/vis.min.js"></script>
     <script src="js/Algo.js"></script> 
     <script src="js/data.js"></script> 
     <script src="js/dfs-pra.js"></script> 
     <script src="../../assets/js/instruction-box.js"></script>
-    </body>
   </body>
 </html>
